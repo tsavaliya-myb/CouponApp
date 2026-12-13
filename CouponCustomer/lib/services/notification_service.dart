@@ -1,5 +1,6 @@
 // lib/services/notification_service.dart
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
@@ -46,9 +47,9 @@ class PaymentRequestData {
 /// Lifecycle:
 ///   1. [init]              → called in main() before runApp(). Initialises OneSignal.
 ///   2. [requestPermission] → called after login with a rationale bottom sheet.
-///   3. [identifyUser]      → links device to backend userId after OTP success.
-///   4. [setUserTags]       → sets segmentation tags after login.
-///   5. [logout]            → dissociates device from user on sign-out.
+///   3. [syncIdentity]      → links device to backend userId, sets tags and
+///                            pushes the subscription id to the backend.
+///   4. [logout]            → dissociates device from user on sign-out.
 ///
 /// Deep-link routing:
 ///   Backend sends `additional_data` with a `route` key (e.g. "/coupons").
@@ -62,7 +63,18 @@ class NotificationService {
   final String _appId;
   final Logger _log = Logger();
 
-  NotificationService(this._appId);
+  /// Called with the OneSignal subscription id so the backend can store it
+  /// (admin reporting / manual targeting). Injected by DI to avoid a
+  /// service → network dependency cycle.
+  final Future<void> Function(String subscriptionId)? _onSubscriptionId;
+
+  NotificationService(
+    this._appId, {
+    Future<void> Function(String subscriptionId)? onSubscriptionId,
+  }) : _onSubscriptionId = onSubscriptionId;
+
+  /// Build flavour used for the `env` segmentation tag.
+  static String get _env => kReleaseMode ? 'prod' : 'dev';
 
   // ---------------------------------------------------------------------------
   // Global navigator key — wire this into GoRouter in app.dart
@@ -102,6 +114,12 @@ class NotificationService {
     }());
 
     OneSignal.initialize(_appId);
+
+    // If permission was already granted on a previous launch, make sure this
+    // device is opted in — otherwise OneSignal keeps it out of the audience.
+    if (OneSignal.Notifications.permission) {
+      OneSignal.User.pushSubscription.optIn();
+    }
 
     // Always display notification banners even when app is in foreground,
     // EXCEPT for payment_request type — those become in-app bottom sheets.
@@ -161,18 +179,29 @@ class NotificationService {
 
   /// Link device to backend userId (call on login success).
   Future<void> identifyUser(String userId) async {
+    if (userId.isEmpty) return;
     await OneSignal.login(userId);
     _log.i('[NotificationService] identifyUser: $userId');
   }
 
   /// Dissociate device from user (call on logout).
   Future<void> logout() async {
+    // Drop user-scoped tags so a shared device does not keep the previous
+    // account's segmentation (city / phone / subscription state).
+    OneSignal.User.removeTags([
+      'phone',
+      'cityId',
+      'area',
+      'subscription_status',
+      'env',
+    ]);
     await OneSignal.logout();
     _log.i('[NotificationService] OneSignal user logged out');
   }
 
   /// Add SMS (phone number) identity for the user
   Future<void> setPhoneNumber(String phone) async {
+    if (phone.isEmpty) return;
     OneSignal.User.addSms(phone);
     _log.i('[NotificationService] Phone number added to OneSignal');
   }
@@ -185,12 +214,74 @@ class NotificationService {
   ///
   /// Recommended keys:
   ///   subscription_status  → "active" | "expired" | "none"
-  ///   area                 → e.g. "Surat"
-  ///   has_redeemed         → "true" | "false"
-  ///   env                  → "dev" | "prod"
+  ///   cityId               → city UUID (used by backend city broadcasts)
+  ///   area                 → area UUID
+  ///   env                  → "dev" | "prod" (derived from build mode)
   Future<void> setUserTags(Map<String, String> tags) async {
+    if (tags.isEmpty) return;
     OneSignal.User.addTags(tags);
     _log.d('[NotificationService] Tags set: $tags');
+  }
+
+  /// Single entry point for "this device belongs to this user" work.
+  /// Always call it once the user's profile is known (login, OTP verify,
+  /// session restore, profile refresh) so the audience stays in sync.
+  Future<void> syncIdentity({
+    required String userId,
+    required String subscriptionStatus,
+    String? phone,
+    String? cityId,
+    String? areaId,
+  }) async {
+    await identifyUser(userId);
+
+    await setPhoneNumber(phone ?? '');
+
+    await setUserTags({
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+      'subscription_status': subscriptionStatus.toLowerCase(),
+      'env': _env,
+      if (cityId != null && cityId.isNotEmpty) 'cityId': cityId,
+      if (areaId != null && areaId.isNotEmpty) 'area': areaId,
+    });
+
+    // Don't block the caller (profile load) on the backend round-trip.
+    unawaited(_syncSubscriptionId());
+  }
+
+  // ---------------------------------------------------------------------------
+  // Subscription id (backend store)
+  // ---------------------------------------------------------------------------
+
+  /// Current OneSignal subscription id. The SDK may still be registering the
+  /// device right after init, so poll briefly before giving up.
+  Future<String?> getSubscriptionId({int attempts = 6}) async {
+    for (var i = 0; i < attempts; i++) {
+      final id = OneSignal.User.pushSubscription.id;
+      if (id != null && id.isNotEmpty) return id;
+      if (i < attempts - 1) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    }
+    return null;
+  }
+
+  Future<void> _syncSubscriptionId() async {
+    final sink = _onSubscriptionId;
+    if (sink == null) return;
+
+    final id = await getSubscriptionId();
+    if (id == null) {
+      _log.w('[NotificationService] Subscription id not ready yet; will retry on next sync');
+      return;
+    }
+
+    try {
+      await sink(id);
+      _log.d('[NotificationService] Subscription id synced to backend');
+    } catch (e) {
+      _log.w('[NotificationService] Failed to sync subscription id: $e');
+    }
   }
 
   // ---------------------------------------------------------------------------

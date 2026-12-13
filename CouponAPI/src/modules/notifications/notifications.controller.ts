@@ -31,6 +31,15 @@ export class NotificationsController {
         logId = await oneSignal.sendGlobally(title, body, 'admin_manual_global');
       }
 
+      // Never report success when the provider rejected the send — otherwise
+      // the admin panel shows "sent" while nothing was delivered.
+      if (!logId) {
+        throw new AppError(
+          'Push could not be delivered. Verify OneSignal credentials and that the target has an active subscription.',
+          502,
+        );
+      }
+
       const responsePayload: SendNotificationResponse = { dispatched: true, logId };
       sendSuccess(res, responsePayload, 200);
     } catch (err) { next(err); }

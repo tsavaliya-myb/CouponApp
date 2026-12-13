@@ -88,25 +88,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
         final response = await profileRepo.getUser();
 
         bool isUnauthorized = false;
-        response.fold(
-          (failure) {
+        await response.fold(
+          (failure) async {
             if (failure is UnauthorizedFailure) {
               isUnauthorized = true;
             }
           },
-          (user) {
-            // Re-sync OneSignal external ID on app startup for authenticated users
-            final notifService = GetIt.I<NotificationService>();
-            notifService.identifyUser(user.id);
-            notifService.setPhoneNumber(user.phone);
-            notifService.setUserTags({
-              'phone': user.phone,
-              'subscription_status': user.subscriptionStatus.toLowerCase(),
-              'has_redeemed': 'false', // Keep default or update from user if available
-              'env': 'dev', // TODO: dynamic based on environment
-              if (user.cityId != null) 'cityId': user.cityId!,
-              if (user.areaId != null) 'area': user.areaId!,
-            });
+          (user) async {
+            // Re-sync OneSignal identity on app startup for authenticated users
+            await GetIt.I<NotificationService>().syncIdentity(
+              userId: user.id,
+              subscriptionStatus: user.subscriptionStatus,
+              phone: user.phone,
+              cityId: user.cityId,
+              areaId: user.areaId,
+            );
           },
         );
 

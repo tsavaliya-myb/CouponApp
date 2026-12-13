@@ -12,36 +12,30 @@ class ProfileNotifier extends AsyncNotifier<UserModel> {
     ref.keepAlive(); // Never dispose — avoids re-fetching on every tab switch
     final repository = GetIt.I<ProfileRepository>();
     final result = await repository.getUser();
-    return result.fold(
-      (f) => throw f.message, 
-      (u) {
-        _syncOneSignalTags(u);
-        return u;
-      }
-    );
+    final user = result.fold((f) => throw f.message, (u) => u);
+    await _syncPushIdentity(user);
+    return user;
   }
 
   Future<void> updateUser(Map<String, dynamic> data) async {
     final repository = GetIt.I<ProfileRepository>();
     final result = await repository.updateUser(data);
-    result.fold(
-      (f) => throw f.message,
-      (u) {
-        _syncOneSignalTags(u);
-        state = AsyncData(u);
-      },
-    );
+    final user = result.fold((f) => throw f.message, (u) => u);
+    await _syncPushIdentity(user);
+    state = AsyncData(user);
   }
 
-  void _syncOneSignalTags(UserModel user) {
-    GetIt.I<NotificationService>().setUserTags({
-      'phone': user.phone,
-      'subscription_status': user.subscriptionStatus.toLowerCase(),
-      'has_redeemed': 'false', 
-      'env': 'dev',
-      if (user.cityId != null) 'cityId': user.cityId!,
-      if (user.areaId != null) 'area': user.areaId!,
-    });
+  /// Keeps OneSignal identity + segmentation tags in sync with the profile.
+  /// Runs on every profile load so city/area changes actually reach the
+  /// backend's city broadcasts.
+  Future<void> _syncPushIdentity(UserModel user) async {
+    await GetIt.I<NotificationService>().syncIdentity(
+      userId: user.id,
+      subscriptionStatus: user.subscriptionStatus,
+      phone: user.phone,
+      cityId: user.cityId,
+      areaId: user.areaId,
+    );
   }
 }
 

@@ -84,13 +84,10 @@ Add inside `<manifest>`:
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 <uses-permission android:name="android.permission.VIBRATE"/>
 ```
-Add inside `<application>`:
-```xml
-<meta-data
-    android:name="com.onesignal.NotificationOpened.DEFAULT"
-    android:value="DISABLE" />
-```
-*(Disables OneSignal's default open activity — we handle clicks ourselves via click listener)*
+Do **NOT** disable OneSignal's default open activity. Adding
+`com.onesignal.NotificationOpened.DEFAULT = DISABLE` prevents cold-start taps
+(app killed) from opening the app, which breaks the payment-request flow.
+*(The Flutter click listener still handles in-app navigation.)*
 
 #### [NEW] android/app/google-services.json
 > [!CAUTION]

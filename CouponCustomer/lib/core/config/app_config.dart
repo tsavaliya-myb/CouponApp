@@ -12,6 +12,11 @@ class AppConfig {
 
   /// OneSignal App ID — same for dev and prod.
   /// Environment separation is handled via OneSignal segments & tags.
+  ///
+  /// This is a public identifier (not a secret). The fallback keeps push
+  /// working when a build is produced without --dart-define.
+  static const String defaultOneSignalAppId = 'c1aace53-f49e-4814-9292-9c23e92bbcbe';
+
   final String oneSignalAppId;
 
   const AppConfig({
@@ -45,7 +50,10 @@ class AppConfig {
         appVersion: '1.0.0',
         enableAnalytics: true,
         enablePerformance: true,
-        oneSignalAppId: String.fromEnvironment('ONE_SIGNAL_APP_ID'),
+        oneSignalAppId: String.fromEnvironment(
+          'ONE_SIGNAL_APP_ID',
+          defaultValue: defaultOneSignalAppId,
+        ),
       );
 
   /// Development flavor — points to local backend.
@@ -57,6 +65,9 @@ class AppConfig {
         appVersion: '1.0.0',
         enableAnalytics: true,
         enablePerformance: true,
-        oneSignalAppId: String.fromEnvironment('ONE_SIGNAL_APP_ID'),
+        oneSignalAppId: String.fromEnvironment(
+          'ONE_SIGNAL_APP_ID',
+          defaultValue: defaultOneSignalAppId,
+        ),
       );
 }

@@ -65,7 +65,12 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton<SessionManager>(() => SessionManager());
   getIt.registerLazySingleton<HiveService>(() => HiveService());
   getIt.registerLazySingleton<NotificationService>(
-    () => NotificationService(AppConfig.current.oneSignalAppId),
+    () => NotificationService(
+      AppConfig.current.oneSignalAppId,
+      // Persists the OneSignal subscription id against the logged-in user.
+      onSubscriptionId: (id) =>
+          getIt<ProfileRemoteDataSource>().savePushSubscription(id),
+    ),
   );
   getIt.registerLazySingleton<RazorpayService>(() => RazorpayService());
 

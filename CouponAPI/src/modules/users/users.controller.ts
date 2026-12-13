@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { UsersService } from './users.service';
 import { sendSuccess, sendCreated } from '../../shared/utils/response';
+import type { PushSubscriptionDto } from './users.validator';
 
 const usersService = new UsersService();
 
@@ -29,6 +30,16 @@ export class UsersController {
     try {
       const updatedProfile = await usersService.updateProfile(req.user!.userId, req.body);
       sendSuccess(res, updatedProfile);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  savePushSubscription = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { subscriptionId } = req.body as PushSubscriptionDto;
+      await usersService.savePushSubscription(req.user!.userId, subscriptionId);
+      sendSuccess(res, { saved: true });
     } catch (err) {
       next(err);
     }

@@ -8,6 +8,7 @@ import '../models/referral_stats_model.dart';
 abstract class ProfileRemoteDataSource {
   Future<UserModel> getUser();
   Future<UserModel> updateUser(Map<String, dynamic> data);
+  Future<void> savePushSubscription(String subscriptionId);
   Future<List<AreaModel>> getAreas(String cityId);
   Future<List<CityModel>> getCities();
   Future<UserSettingsModel> getUserSettings();
@@ -33,6 +34,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<UserModel> updateUser(Map<String, dynamic> data) async {
     final response = await _apiClient.client.patch('/users/me', data: data);
     return UserModel.fromJson(response.data['data']);
+  }
+
+  @override
+  Future<void> savePushSubscription(String subscriptionId) async {
+    await _apiClient.client.patch(
+      '/users/me/push-subscription',
+      data: {'subscriptionId': subscriptionId},
+    );
   }
 
   @override

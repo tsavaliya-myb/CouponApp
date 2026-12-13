@@ -21,6 +21,13 @@ export const updateUserSchema = z.object({
 export type RegisterUserDto = z.infer<typeof registerUserSchema>;
 export type UpdateUserDto = z.infer<typeof updateUserSchema>;
 
+// ─── Push subscription (device registration) ──────────────────────────────────
+export const pushSubscriptionSchema = z.object({
+  subscriptionId: z.string().min(1).max(255),
+});
+
+export type PushSubscriptionDto = z.infer<typeof pushSubscriptionSchema>;
+
 // ─── Response Schemas ─────────────────────────────────────────────────────────
 
 export const baseUserResponseSchema = z.object({

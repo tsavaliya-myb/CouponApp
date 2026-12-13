@@ -36,7 +36,10 @@ export class OneSignalService {
       const data = (await response.json()) as any;
 
       if (!response.ok) {
-        logger.error('OneSignal API Error', data);
+        logger.error('OneSignal API Error', {
+          status: response.status,
+          errors: data?.errors ?? data,
+        });
         return null;
       }
 

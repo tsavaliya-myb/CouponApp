@@ -106,6 +106,21 @@ export class UsersService {
     };
   }
 
+  /// Stores the OneSignal subscription id for this customer's device.
+  /// Used for admin reporting and manual device targeting.
+  async savePushSubscription(userId: string, subscriptionId: string): Promise<void> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+    if (!user) throw NotFoundError('User profile not found');
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { onesignalPlayerId: subscriptionId },
+    });
+  }
+
   async updateProfile(userId: string, dto: UpdateUserDto): Promise<ProfileResponse> {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw NotFoundError('User profile not found');

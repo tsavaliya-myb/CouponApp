@@ -29,21 +29,18 @@ class VerifyOtpUsecase {
       otp: otp.trim(),
     );
 
-    // On success — identify user in OneSignal
-    result.fold(
-      (_) {}, // failure: nothing to do
+    // On success — link this device to the user in OneSignal.
+    // NOTE: fold is awaited so login/tags complete before the caller resumes.
+    await result.fold(
+      (_) async {}, // failure: nothing to do
       (user) async {
-        final notifService = GetIt.I<NotificationService>();
-        await notifService.identifyUser(user.id);
-        await notifService.setPhoneNumber(user.phone);
-        await notifService.setUserTags({
-          'phone': user.phone,
-          'subscription_status': user.subscriptionStatus.toLowerCase(),
-          'has_redeemed': 'false',
-          'env': 'dev', // switch to 'prod' via dart-define if needed
-          if (user.cityId != null) 'cityId': user.cityId!,
-          if (user.areaId != null) 'area': user.areaId!,
-        });
+        await GetIt.I<NotificationService>().syncIdentity(
+          userId: user.id,
+          subscriptionStatus: user.subscriptionStatus,
+          phone: user.phone,
+          cityId: user.cityId,
+          areaId: user.areaId,
+        );
       },
     );
 

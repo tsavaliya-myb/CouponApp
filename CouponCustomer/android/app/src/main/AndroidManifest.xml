@@ -14,10 +14,10 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         tools:replace="android:label">
-        <!-- OneSignal: disable default open activity — we handle clicks via GoRouter -->
-        <meta-data
-            android:name="com.onesignal.NotificationOpened.DEFAULT"
-            android:value="DISABLE" />
+        <!-- OneSignal handles notification taps itself. Do NOT add
+             com.onesignal.NotificationOpened.DEFAULT = DISABLE here: doing so
+             stops cold-start taps (app killed) from opening the app, which
+             breaks the payment-request flow. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
