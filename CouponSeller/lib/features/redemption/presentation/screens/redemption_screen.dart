@@ -129,7 +129,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -281,7 +281,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                 ? 'Valid on bills above ₹${c.coupon.minSpend}'
                 : 'No minimum bill amount',
           ),
-        )).toList(),
+        )),
       ],
     );
   }
@@ -405,7 +405,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHighest.withOpacity(0.5),
+              color: AppColors.surfaceContainerHighest.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -437,7 +437,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                       hintStyle: GoogleFonts.inter(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary.withOpacity(0.2),
+                        color: AppColors.primary.withValues(alpha: 0.2),
                       ),
                     ),
                   ),
@@ -496,7 +496,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                   activeTrackColor: AppColors.secondary,
                   inactiveTrackColor: AppColors.surfaceContainerHighest,
                   inactiveThumbColor: Colors.white,
-                  trackOutlineColor: MaterialStateProperty.all(
+                  trackOutlineColor: WidgetStateProperty.all(
                     Colors.transparent,
                   ),
                 ),
@@ -537,7 +537,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -643,7 +643,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                 textAlign: TextAlign.right,
                 style: AppTextStyles.labelSM.copyWith(
                   fontSize: 9,
-                  color: AppColors.textSecondary.withOpacity(0.6),
+                  color: AppColors.textSecondary.withValues(alpha: 0.6),
                   fontStyle: FontStyle.italic,
                 ),
               ),

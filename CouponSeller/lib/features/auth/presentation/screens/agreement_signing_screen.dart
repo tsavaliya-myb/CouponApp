@@ -1,5 +1,4 @@
 // lib/features/auth/presentation/screens/agreement_signing_screen.dart
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,7 +26,6 @@ class _AgreementSigningScreenState
   bool _isInitFailed = false;
   String? _signUrl;
   String? _virtualSignUrl;
-  Timer? _pollingTimer;
 
   @override
   void initState() {
@@ -47,7 +45,6 @@ class _AgreementSigningScreenState
             )) {
               // First sign completed, navigate to virtual sign if available
               if (_virtualSignUrl != null) {
-                _isVirtualSignLoaded = true;
                 _controller.loadRequest(Uri.parse(_virtualSignUrl!));
               }
               return NavigationDecision.prevent;
@@ -86,18 +83,15 @@ class _AgreementSigningScreenState
         if (signUrl != null) {
           _controller.loadRequest(Uri.parse(signUrl));
         }
-        // _startPolling();
       },
     );
   }
 
-  bool _isVirtualSignLoaded = false;
   bool _isHandlingCompletion = false;
 
   void _handleCompletion() {
     if (_isHandlingCompletion) return;
     _isHandlingCompletion = true;
-    _pollingTimer?.cancel();
 
     if (mounted) {
       // Add a 2-second delay to ensure backend webhook database transaction is fully committed
@@ -117,38 +111,6 @@ class _AgreementSigningScreenState
         }
       });
     }
-  }
-
-  void _startPolling() {
-    // We still poll as a fallback in case the URL interception fails or user closes/reopens
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
-      final repo = getIt<AuthRepository>();
-      final result = await repo.checkAgreementStatus();
-      result.fold(
-        (failure) {
-          // Ignore polling failures silently
-        },
-        (data) {
-          final status = data['status'] as String?;
-          final virtualSignUrl = data['virtualSignUrl'] as String?;
-
-          if (status == 'COMPLETED') {
-            _handleCompletion();
-          } else if (status == 'AADHAAR_SIGNED' &&
-              !_isVirtualSignLoaded &&
-              virtualSignUrl != null) {
-            _isVirtualSignLoaded = true;
-            _controller.loadRequest(Uri.parse(virtualSignUrl));
-          }
-        },
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    _pollingTimer?.cancel();
-    super.dispose();
   }
 
   @override

@@ -145,7 +145,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
           if (isLoading)
             Container(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               child: const Center(child: CircularProgressIndicator()),
             ),
         ],
@@ -184,7 +184,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   Widget _buildScannerOverlay(BuildContext context) {
     return ColorFiltered(
       colorFilter: ColorFilter.mode(
-        AppColors.primary.withOpacity(0.95), // Deep dark navy for high contrast
+        AppColors.primary.withValues(alpha: 0.95), // Deep dark navy for high contrast
         BlendMode.srcOut,
       ),
       child: Stack(
@@ -239,16 +239,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFAACCFF).withOpacity(0.3),
+                          color: const Color(0xFFAACCFF).withValues(alpha: 0.3),
                           blurRadius: 10,
                           spreadRadius: 2,
                         ),
                       ],
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFFAACCFF).withOpacity(0.05),
+                          const Color(0xFFAACCFF).withValues(alpha: 0.05),
                           const Color(0xFFAACCFF),
-                          const Color(0xFFAACCFF).withOpacity(0.05),
+                          const Color(0xFFAACCFF).withValues(alpha: 0.05),
                         ],
                       ),
                     ),
@@ -319,7 +319,7 @@ class _ScannerFramePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // 1. Draw Subtle Grid
     final gridPaint = Paint()
-      ..color = Colors.white.withOpacity(0.04)
+      ..color = Colors.white.withValues(alpha: 0.04)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
 
@@ -343,7 +343,7 @@ class _ScannerFramePainter extends CustomPainter {
 
     // 2. Draw Center QR Icon Placeholder
     final iconPaint = Paint()
-      ..color = Colors.white.withOpacity(0.08)
+      ..color = Colors.white.withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..strokeJoin = StrokeJoin.round;
@@ -363,7 +363,7 @@ class _ScannerFramePainter extends CustomPainter {
 
     // Inner Square dots
     final dotPaint = Paint()
-      ..color = Colors.white.withOpacity(0.08)
+      ..color = Colors.white.withValues(alpha: 0.08)
       ..style = PaintingStyle.fill;
 
     canvas.drawRRect(
@@ -419,7 +419,7 @@ class _ScannerFramePainter extends CustomPainter {
 
     // 3. Draw Corner Brackets with Glow
     final glowPaint = Paint()
-      ..color = color.withOpacity(0.6)
+      ..color = color.withValues(alpha: 0.6)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round

@@ -123,7 +123,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.2),
+                      color: AppColors.primary.withValues(alpha: 0.2),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     )
@@ -163,7 +163,7 @@ class _RedemptionLogCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -188,7 +188,7 @@ class _RedemptionLogCard extends StatelessWidget {
                   style: AppTextStyles.bodyMD.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: AppColors.primary.withOpacity(0.6),
+                    color: AppColors.primary.withValues(alpha: 0.6),
                   ),
                 ),
               ),
@@ -227,7 +227,7 @@ class _RedemptionLogCard extends StatelessWidget {
                       _formatDate(data.redeemedAt),
                       style: AppTextStyles.bodySM.copyWith(
                         fontSize: 10,
-                        color: AppColors.textSecondary.withOpacity(0.6),
+                        color: AppColors.textSecondary.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -250,7 +250,7 @@ class _RedemptionLogCard extends StatelessWidget {
                     style: AppTextStyles.labelSM.copyWith(
                       fontSize: 8,
                       letterSpacing: 0.5,
-                      color: AppColors.textSecondary.withOpacity(0.5),
+                      color: AppColors.textSecondary.withValues(alpha: 0.5),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -273,7 +273,7 @@ class _RedemptionLogCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.amber.withOpacity(0.2),
+                      color: Colors.amber.withValues(alpha: 0.2),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),

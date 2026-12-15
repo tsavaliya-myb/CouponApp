@@ -43,7 +43,7 @@ class QrTokenService {
     try {
       final decrypted = _encrypter.decrypt64(encrypted, iv: _iv);
       return jsonDecode(decrypted) as Map<String, dynamic>;
-    } catch (e, stack) {
+    } catch (_) {
       return null;
     }
   }

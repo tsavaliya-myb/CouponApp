@@ -136,7 +136,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.primary.withOpacity(0.05),
+                        color: AppColors.primary.withValues(alpha: 0.05),
                         width: 1,
                       ),
                     ),
@@ -147,7 +147,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.primary.withOpacity(0.08),
+                        color: AppColors.primary.withValues(alpha: 0.08),
                         width: 1,
                       ),
                     ),
@@ -240,7 +240,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       boxShadow: (isOtpComplete && !isLoading)
                           ? [
                               BoxShadow(
-                                color: AppColors.primary.withOpacity(0.2),
+                                color: AppColors.primary.withValues(alpha: 0.2),
                                 blurRadius: 16,
                                 offset: const Offset(0, 8),
                               ),
@@ -327,7 +327,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                                   style: AppTextStyles.buttonText.copyWith(
                                     color: isOtpComplete
                                         ? Colors.white
-                                        : AppColors.textSecondary.withOpacity(
+                                        : AppColors.textSecondary.withValues(alpha: 
                                             0.5,
                                           ),
                                   ),
@@ -337,7 +337,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                                   Icons.arrow_forward_rounded,
                                   color: isOtpComplete
                                       ? Colors.white
-                                      : AppColors.textSecondary.withOpacity(
+                                      : AppColors.textSecondary.withValues(alpha: 
                                           0.5,
                                         ),
                                   size: 18,
@@ -365,7 +365,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       style: AppTextStyles.footerLink.copyWith(
                         color: _secondsLeft == 0
                             ? AppColors.primary
-                            : AppColors.textSecondary.withOpacity(0.4),
+                            : AppColors.textSecondary.withValues(alpha: 0.4),
                       ),
                     ),
                   ),
@@ -378,7 +378,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   Icon(
                     Icons.access_time,
                     size: 14,
-                    color: AppColors.textSecondary.withOpacity(0.5),
+                    color: AppColors.textSecondary.withValues(alpha: 0.5),
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -387,7 +387,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         : 'YOU CAN RESEND NOW',
                     style: AppTextStyles.labelSM.copyWith(
                       color: _secondsLeft > 0
-                          ? AppColors.textSecondary.withOpacity(0.5)
+                          ? AppColors.textSecondary.withValues(alpha: 0.5)
                           : AppColors.primary,
                     ),
                   ),
@@ -439,7 +439,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
             border: InputBorder.none,
             hintText: '●',
             hintStyle: TextStyle(
-              color: AppColors.onSurface.withOpacity(0.2),
+              color: AppColors.onSurface.withValues(alpha: 0.2),
               fontSize: 10,
             ),
           ),
@@ -459,12 +459,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       },
       child: Column(
         children: [
-          Icon(icon, color: AppColors.textSecondary.withOpacity(0.6), size: 24),
+          Icon(icon, color: AppColors.textSecondary.withValues(alpha: 0.6), size: 24),
           const SizedBox(height: 4),
           Text(
             label,
             style: AppTextStyles.labelSM.copyWith(
-              color: AppColors.textSecondary.withOpacity(0.6),
+              color: AppColors.textSecondary.withValues(alpha: 0.6),
               fontSize: 10,
             ),
           ),

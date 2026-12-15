@@ -110,32 +110,6 @@ class _SettlementScreenState extends ConsumerState<SettlementScreen> {
 
             const SizedBox(height: 48),
 
-            // Analytics Section
-            /*_buildSectionTitle('Settlement Analytics'),
-            const SizedBox(height: AppSpacing.md),
-            _buildAnalyticsCard(
-              icon: Icons.trending_up_rounded,
-              label: 'AVG. WEEKLY REVENUE',
-              value: '₹1,650.00',
-              color: AppColors.primary,
-              textColor: Colors.white,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _buildAnalyticsCard(
-              icon: Icons.layers_outlined,
-              label: 'COIN SHARE CONTRIBUTION',
-              value: '12.5%',
-              color: const Color(0xFFFFEA80),
-              textColor: const Color(0xFF332A00),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _buildAnalyticsCard(
-              icon: Icons.speed_rounded,
-              label: 'PAYOUT SPEED',
-              value: 'Instant',
-              color: const Color(0xFFA6EFA6),
-              textColor: const Color(0xFF1B5E20),
-            ),*/
             const SizedBox(height: 120), // Bottom Nav Space
           ],
         ),
@@ -153,7 +127,7 @@ class _SettlementScreenState extends ConsumerState<SettlementScreen> {
           style: AppTextStyles.labelSM.copyWith(
             letterSpacing: 1.5,
             fontSize: 10,
-            color: AppColors.textSecondary.withOpacity(0.5),
+            color: AppColors.textSecondary.withValues(alpha: 0.5),
           ),
         ),
         const SizedBox(height: 8),
@@ -217,7 +191,7 @@ class _SettlementScreenState extends ConsumerState<SettlementScreen> {
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -236,7 +210,7 @@ class _SettlementScreenState extends ConsumerState<SettlementScreen> {
                     'STATEMENT PERIOD',
                     style: AppTextStyles.labelSM.copyWith(
                       fontSize: 8,
-                      color: AppColors.textSecondary.withOpacity(0.5),
+                      color: AppColors.textSecondary.withValues(alpha: 0.5),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -303,48 +277,6 @@ class _SettlementScreenState extends ConsumerState<SettlementScreen> {
           fontSize: 9,
           fontWeight: FontWeight.bold,
         ),
-      ),
-    );
-  }
-
-  Widget _buildAnalyticsCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-    required Color textColor,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xxl),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: textColor.withOpacity(0.6), size: 28),
-          const SizedBox(height: 40),
-          Text(
-            label,
-            style: AppTextStyles.labelSM.copyWith(
-              fontSize: 9,
-              color: textColor.withOpacity(0.6),
-              letterSpacing: 0.5,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: AppTextStyles.headlineSM.copyWith(
-              fontSize: 28,
-              color: textColor,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
       ),
     );
   }

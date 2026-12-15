@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/map_picker.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/models/niche_item.dart';
 import '../../../../core/providers/niches_provider.dart';
 import '../../../../core/network/api_client.dart';
-import '../providers/auth_provider.dart';
+import '../../../../core/security/token_service.dart';
 import '../../../location/presentation/providers/location_provider.dart';
-import '../../../../core/storage/secure_storage_service.dart';
 
 class InfluencerRegistrationScreen extends ConsumerStatefulWidget {
   final String registrationToken;
@@ -31,7 +28,6 @@ class InfluencerRegistrationScreen extends ConsumerStatefulWidget {
 class _InfluencerRegistrationScreenState extends ConsumerState<InfluencerRegistrationScreen> {
   NicheItem? _selectedNiche;
   String? _selectedCity;
-  LatLng? _selectedLocation;
   bool _isLoading = false;
 
   final _fullNameController = TextEditingController();
@@ -113,9 +109,11 @@ class _InfluencerRegistrationScreenState extends ConsumerState<InfluencerRegistr
       if (response.data['success'] == true) {
         // Save new tokens
         final data = response.data['data'];
-        final secureStorage = GetIt.I<SecureStorageService>();
-        await secureStorage.write(key: 'access_token', value: data['accessToken']);
-        await secureStorage.write(key: 'refresh_token', value: data['refreshToken']);
+        final tokenService = GetIt.I<TokenService>();
+        await tokenService.saveTokens(
+          access: data['accessToken'] as String,
+          refresh: data['refreshToken'] as String,
+        );
         
         if (mounted) {
           context.go('/approval-pending', extra: 'PENDING');
@@ -320,8 +318,11 @@ class _InfluencerRegistrationScreenState extends ConsumerState<InfluencerRegistr
                             selected: isSelected,
                             onSelected: (val) {
                               setState(() {
-                                if (val) _selectedPlatforms.add(p);
-                                else _selectedPlatforms.remove(p);
+                                if (val) {
+                                  _selectedPlatforms.add(p);
+                                } else {
+                                  _selectedPlatforms.remove(p);
+                                }
                               });
                             },
                           );
@@ -345,7 +346,7 @@ class _InfluencerRegistrationScreenState extends ConsumerState<InfluencerRegistr
                       const SizedBox(height: 16),
                       Consumer(
                         builder: (context, ref, child) {
-                          final citiesAsync = ref.watch(citiesProvider);
+                          final citiesAsync = ref.watch(citiesNotifierProvider);
                           return citiesAsync.when(
                             data: (cities) => _buildDropdownField(
                               label: 'City *',
@@ -396,7 +397,7 @@ class _InfluencerRegistrationScreenState extends ConsumerState<InfluencerRegistr
                   color: AppColors.surface,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.black.withOpacity(0.05),
+                      color: AppColors.black.withValues(alpha: 0.05),
                       blurRadius: 10,
                       offset: const Offset(0, -5),
                     ),

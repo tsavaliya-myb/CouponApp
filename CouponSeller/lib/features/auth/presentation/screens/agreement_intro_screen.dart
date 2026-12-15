@@ -47,14 +47,14 @@ class AgreementIntroScreen extends StatelessWidget {
                             height: 120,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primary.withOpacity(0.05),
+                              color: AppColors.primary.withValues(alpha: 0.05),
                             ),
                           ),
                           Container(
                             width: 80,
                             height: 80,
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.08),
+                              color: AppColors.primary.withValues(alpha: 0.08),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -98,7 +98,7 @@ class AgreementIntroScreen extends StatelessWidget {
                     Text(
                       'WHAT TO EXPECT',
                       style: AppTextStyles.labelSM.copyWith(
-                        color: AppColors.primary.withOpacity(0.6),
+                        color: AppColors.primary.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.5,
                       ),
@@ -134,7 +134,7 @@ class AgreementIntroScreen extends StatelessWidget {
                     Text(
                       'WHAT YOU\'LL NEED',
                       style: AppTextStyles.labelSM.copyWith(
-                        color: AppColors.primary.withOpacity(0.6),
+                        color: AppColors.primary.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.5,
                       ),
@@ -160,10 +160,10 @@ class AgreementIntroScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.04),
+                        color: AppColors.primary.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: AppColors.primary.withOpacity(0.12),
+                          color: AppColors.primary.withValues(alpha: 0.12),
                         ),
                       ),
                       child: Row(
@@ -172,14 +172,14 @@ class AgreementIntroScreen extends StatelessWidget {
                           Icon(
                             Icons.info_outline,
                             size: 16,
-                            color: AppColors.primary.withOpacity(0.7),
+                            color: AppColors.primary.withValues(alpha: 0.7),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'The signing process is powered by Leegality, a government-approved digital signature platform.',
                               style: AppTextStyles.bodySM.copyWith(
-                                color: AppColors.primary.withOpacity(0.7),
+                                color: AppColors.primary.withValues(alpha: 0.7),
                                 height: 1.5,
                               ),
                             ),
@@ -199,7 +199,7 @@ class AgreementIntroScreen extends StatelessWidget {
                 color: AppColors.surface,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.onSurface.withOpacity(0.04),
+                    color: AppColors.onSurface.withValues(alpha: 0.04),
                     offset: const Offset(0, -10),
                     blurRadius: 20,
                   ),
@@ -214,7 +214,7 @@ class AgreementIntroScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.25),
+                        color: AppColors.primary.withValues(alpha: 0.25),
                         blurRadius: 16,
                         offset: const Offset(0, 8),
                       ),
@@ -259,7 +259,7 @@ class AgreementIntroScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.outlineVariant.withOpacity(0.4)),
+        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,7 +268,7 @@ class AgreementIntroScreen extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.07),
+              color: AppColors.primary.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: AppColors.primary, size: 20),
@@ -283,7 +283,7 @@ class AgreementIntroScreen extends StatelessWidget {
                     Text(
                       number,
                       style: AppTextStyles.labelSM.copyWith(
-                        color: AppColors.primary.withOpacity(0.5),
+                        color: AppColors.primary.withValues(alpha: 0.5),
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),

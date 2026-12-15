@@ -132,12 +132,15 @@ class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
   }) async {
     // 1. Build presign request body with only provided mime types
     final presignBody = <String, dynamic>{};
-    if (photo1Path != null)
+    if (photo1Path != null) {
       presignBody['photo1MimeType'] = _mimeFromPath(photo1Path);
-    if (photo2Path != null)
+    }
+    if (photo2Path != null) {
       presignBody['photo2MimeType'] = _mimeFromPath(photo2Path);
-    if (videoPath != null)
+    }
+    if (videoPath != null) {
       presignBody['videoMimeType'] = _mimeFromPath(videoPath);
+    }
 
     final presignData = await _presign(
       '/sellers/me/media/presign',

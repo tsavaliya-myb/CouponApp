@@ -44,7 +44,7 @@ class AppHeader extends ConsumerWidget implements PreferredSizeWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -69,7 +69,7 @@ class AppHeader extends ConsumerWidget implements PreferredSizeWidget {
                         Text(
                           cityName,
                           style: AppTextStyles.labelSM.copyWith(
-                            color: AppColors.textSecondary.withOpacity(0.6),
+                            color: AppColors.textSecondary.withValues(alpha: 0.6),
                             letterSpacing: 0.5,
                           ),
                         ),

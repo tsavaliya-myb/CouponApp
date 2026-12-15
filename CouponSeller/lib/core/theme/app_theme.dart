@@ -124,7 +124,7 @@ class AppTheme {
             borderSide: const BorderSide(color: AppColors.error),
           ),
           hintStyle: GoogleFonts.inter(
-            color: AppColors.textSecondary.withOpacity(0.5),
+            color: AppColors.textSecondary.withValues(alpha: 0.5),
             fontSize: 14,
           ),
         ),

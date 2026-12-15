@@ -70,7 +70,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.onSurface.withOpacity(0.06),
+                        color: AppColors.onSurface.withValues(alpha: 0.06),
                         blurRadius: 32,
                         offset: const Offset(0, 12),
                       ),
@@ -93,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Text(
                         'PHONE NUMBER',
                         style: AppTextStyles.labelSM.copyWith(
-                          color: AppColors.textSecondary.withOpacity(0.7),
+                          color: AppColors.textSecondary.withValues(alpha: 0.7),
                           letterSpacing: 1.1,
                         ),
                       ),
@@ -136,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                                 border: Border.all(
                                   color: _isFocused
-                                      ? AppColors.primary.withOpacity(0.15)
+                                      ? AppColors.primary.withValues(alpha: 0.15)
                                       : Colors.transparent,
                                   width: 2,
                                 ),
@@ -159,7 +159,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     hintStyle: AppTextStyles.bodyMD.copyWith(
                                       fontSize: 16,
                                       color: AppColors.textSecondary
-                                          .withOpacity(0.3),
+                                          .withValues(alpha: 0.3),
                                     ),
                                     filled: true,
                                     fillColor: AppColors.surfaceContainerLow,
@@ -202,7 +202,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ? []
                                   : [
                                       BoxShadow(
-                                        color: AppColors.primary.withOpacity(
+                                        color: AppColors.primary.withValues(alpha: 
                                           0.2,
                                         ),
                                         blurRadius: 16,

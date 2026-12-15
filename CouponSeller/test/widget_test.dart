@@ -1,31 +1,38 @@
-// This is a basic Flutter widget test.
+// Smoke tests for the CouponSeller design tokens.
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// These replace the default Flutter counter boilerplate, which never matched
+// this app. They guard the shared theme tokens that screens depend on.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:coupon_seller/app.dart';
+import 'package:coupon_seller/core/constants/app_colors.dart';
+import 'package:coupon_seller/core/constants/app_spacing.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const ProviderScope(child: CouponSellerApp()));
+  group('AppColors', () {
+    test('exposes the core palette', () {
+      expect(AppColors.primary, const Color(0xFF003461));
+      expect(AppColors.secondary, const Color(0xFF1B6D24));
+      expect(AppColors.surface, const Color(0xFFF9F9FF));
+      expect(AppColors.onSurface, const Color(0xFF191C20));
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('exposes outline and black tokens used by screens', () {
+      expect(AppColors.outline, isA<Color>());
+      expect(AppColors.outlineVariant, isA<Color>());
+      expect(AppColors.black, const Color(0xFF000000));
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  group('AppSpacing', () {
+    test('spacing scale is ordered', () {
+      expect(AppSpacing.xs, lessThan(AppSpacing.sm));
+      expect(AppSpacing.sm, lessThan(AppSpacing.md));
+      expect(AppSpacing.md, lessThan(AppSpacing.lg));
+      expect(AppSpacing.lg, lessThan(AppSpacing.xl));
+      expect(AppSpacing.xl, lessThan(AppSpacing.xxl));
+      expect(AppSpacing.xxl, lessThan(AppSpacing.xxxl));
+    });
   });
 }

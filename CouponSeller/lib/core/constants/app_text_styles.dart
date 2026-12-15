@@ -24,6 +24,19 @@ class AppTextStyles {
         color: AppColors.onSurface,
       );
 
+  // Manrope - Titles
+  static TextStyle get titleLG => GoogleFonts.manrope(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: AppColors.onSurface,
+      );
+
+  static TextStyle get titleMD => GoogleFonts.manrope(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: AppColors.onSurface,
+      );
+
   // Inter - Functional / Body
   static TextStyle get bodyMD => GoogleFonts.inter(
         fontSize: 14,
@@ -34,6 +47,18 @@ class AppTextStyles {
   static TextStyle get bodySM => GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w400,
+        color: AppColors.textSecondary,
+      );
+
+  static TextStyle get labelLG => GoogleFonts.inter(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: AppColors.onSurface,
+      );
+
+  static TextStyle get labelMD => GoogleFonts.inter(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
         color: AppColors.textSecondary,
       );
 

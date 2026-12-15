@@ -86,10 +86,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   width: 96,
                   height: 96,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
+                    color: Colors.white.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       width: 1.5,
                     ),
                   ),
@@ -112,7 +112,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 Text(
                   'Seller Portal',
                   style: AppTextStyles.bodyMD.copyWith(
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha: 0.5),
                     letterSpacing: 2.5,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -125,7 +125,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Colors.white.withOpacity(0.4),
+                      Colors.white.withValues(alpha: 0.4),
                     ),
                   ),
                 ),

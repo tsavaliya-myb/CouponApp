@@ -297,7 +297,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                   color: AppColors.surface,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.onSurface.withOpacity(0.03),
+                      color: AppColors.onSurface.withValues(alpha: 0.03),
                       offset: const Offset(0, -10),
                       blurRadius: 20,
                     ),
@@ -422,7 +422,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return Text(
       title,
       style: AppTextStyles.labelSM.copyWith(
-        color: AppColors.primary.withOpacity(0.6),
+        color: AppColors.primary.withValues(alpha: 0.6),
         fontWeight: FontWeight.w800,
         letterSpacing: 1.5,
       ),
@@ -459,11 +459,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
               color: _selectedLocation == null
-                  ? AppColors.surfaceContainerHighest.withOpacity(0.4)
-                  : AppColors.primary.withOpacity(0.05),
+                  ? AppColors.surfaceContainerHighest.withValues(alpha: 0.4)
+                  : AppColors.primary.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
               border: _selectedLocation != null
-                  ? Border.all(color: AppColors.primary.withOpacity(0.2))
+                  ? Border.all(color: AppColors.primary.withValues(alpha: 0.2))
                   : null,
             ),
             child: Row(
@@ -497,7 +497,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         Text(
                           '${_selectedLocation!.latitude.toStringAsFixed(5)}, ${_selectedLocation!.longitude.toStringAsFixed(5)}',
                           style: AppTextStyles.labelSM.copyWith(
-                            color: AppColors.primary.withOpacity(0.7),
+                            color: AppColors.primary.withValues(alpha: 0.7),
                           ),
                         ),
                       ],
@@ -542,7 +542,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           decoration: BoxDecoration(
             color: readOnly
                 ? AppColors.surfaceContainerLowest
-                : AppColors.surfaceContainerHighest.withOpacity(0.4),
+                : AppColors.surfaceContainerHighest.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(12),
           ),
           child: TextField(
@@ -592,7 +592,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerHighest.withOpacity(0.4),
+            color: AppColors.surfaceContainerHighest.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(12),
           ),
           child: DropdownButtonHideUnderline(

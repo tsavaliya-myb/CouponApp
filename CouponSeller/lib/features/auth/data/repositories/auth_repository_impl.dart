@@ -87,7 +87,7 @@ class AuthRepositoryImpl implements AuthRepository {
           cityId: seller.cityId,
           areaId: seller.areaId,
           status: seller.status,
-          address: seller.address ?? '',
+          address: seller.address,
           pincode: seller.pincode,
           email: seller.email,
           upiId: seller.upiId ?? '',

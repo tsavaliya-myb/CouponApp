@@ -93,7 +93,7 @@ class _ProfileShimmer extends StatelessWidget {
       height: height,
       width: width,
       decoration: BoxDecoration(
-        color: AppColors.onSurface.withOpacity(0.08),
+        color: AppColors.onSurface.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -439,7 +439,7 @@ class _CategoryChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.08),
+        color: AppColors.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -606,9 +606,8 @@ class _SettlementCard extends ConsumerWidget {
                                 Navigator.of(ctx).pop();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(error == null
-                                        ? 'UPI ID updated successfully'
-                                        : error),
+                                    content: Text(error ??
+                                        'UPI ID updated successfully'),
                                     backgroundColor: error == null
                                         ? const Color(0xFF16A34A)
                                         : AppColors.error,
@@ -680,7 +679,7 @@ class _SettlementCard extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -704,13 +703,13 @@ class _SettlementCard extends ConsumerWidget {
           Text(
             'UPI ID for payouts',
             style:
-                AppTextStyles.bodySM.copyWith(color: Colors.white.withOpacity(0.5)),
+                AppTextStyles.bodySM.copyWith(color: Colors.white.withValues(alpha: 0.5)),
           ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
+              color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -723,7 +722,7 @@ class _SettlementCard extends ConsumerWidget {
                         'PRIMARY VPA',
                         style: AppTextStyles.labelSM.copyWith(
                             fontSize: 8,
-                            color: Colors.white.withOpacity(0.4)),
+                            color: Colors.white.withValues(alpha: 0.4)),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -731,7 +730,7 @@ class _SettlementCard extends ConsumerWidget {
                         style: AppTextStyles.bodyMD.copyWith(
                           color: hasUpi
                               ? Colors.white
-                              : Colors.white.withOpacity(0.4),
+                              : Colors.white.withValues(alpha: 0.4),
                           fontWeight: FontWeight.bold,
                           fontStyle: hasUpi
                               ? FontStyle.normal
@@ -782,9 +781,7 @@ class _LocationCard extends ConsumerWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error == null
-              ? 'Location updated successfully'
-              : error),
+          content: Text(error ?? 'Location updated successfully'),
           backgroundColor:
               error == null ? const Color(0xFF16A34A) : AppColors.error,
           behavior: SnackBarBehavior.floating,
@@ -808,7 +805,7 @@ class _LocationCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -834,7 +831,7 @@ class _LocationCard extends ConsumerWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.06),
+                color: AppColors.primary.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -904,7 +901,7 @@ class _CommissionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -916,7 +913,7 @@ class _CommissionCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.08),
+              color: AppColors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(Icons.percent_rounded,
@@ -973,7 +970,7 @@ class _InfoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -1016,7 +1013,7 @@ class _InfoField extends StatelessWidget {
             label,
             style: AppTextStyles.labelSM.copyWith(
                 fontSize: 9,
-                color: AppColors.textSecondary.withOpacity(0.5)),
+                color: AppColors.textSecondary.withValues(alpha: 0.5)),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1043,7 +1040,7 @@ class _SettingsItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow.withOpacity(0.5),
+        color: AppColors.surfaceContainerLow.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
       ),
       child: ListTile(
@@ -1218,7 +1215,7 @@ class _MediaCardState extends ConsumerState<_MediaCard> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icon, color: AppColors.textSecondary.withOpacity(0.5), size: 32),
+                    Icon(icon, color: AppColors.textSecondary.withValues(alpha: 0.5), size: 32),
                     const SizedBox(height: 8),
                     Text(label,
                         style: AppTextStyles.labelSM
@@ -1251,7 +1248,7 @@ class _MediaCardState extends ConsumerState<_MediaCard> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -1378,7 +1375,7 @@ class _VideoThumbnailWidgetState extends State<_VideoThumbnailWidget> {
               )
             else
               Center(
-                child: Icon(Icons.video_call_outlined, color: AppColors.textSecondary.withOpacity(0.5), size: 32),
+                child: Icon(Icons.video_call_outlined, color: AppColors.textSecondary.withValues(alpha: 0.5), size: 32),
               ),
             // Play Button Area (Full cover except the edit button)
             if (_initialized)
@@ -1391,7 +1388,7 @@ class _VideoThumbnailWidgetState extends State<_VideoThumbnailWidget> {
                     );
                   },
                   child: Container(
-                    color: Colors.black.withOpacity(0.3), // Dark overlay
+                    color: Colors.black.withValues(alpha: 0.3), // Dark overlay
                     child: const Center(
                       child: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 42),
                     ),

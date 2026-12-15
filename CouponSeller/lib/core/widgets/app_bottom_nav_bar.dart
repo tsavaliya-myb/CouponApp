@@ -32,7 +32,7 @@ class AppBottomNavBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.xxl),
           boxShadow: [
             BoxShadow(
-              color: AppColors.onSurface.withOpacity(0.04),
+              color: AppColors.onSurface.withValues(alpha: 0.04),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -122,7 +122,7 @@ class _BottomNavItem extends StatelessWidget {
                 icon,
                 color: isSelected
                     ? Colors.white
-                    : AppColors.textSecondary.withOpacity(0.4),
+                    : AppColors.textSecondary.withValues(alpha: 0.4),
                 size: 20,
               ),
               if (isSelected) ...[

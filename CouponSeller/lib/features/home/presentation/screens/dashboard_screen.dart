@@ -75,7 +75,7 @@ class DashboardScreen extends ConsumerWidget {
             Text(
               dashboard.city ?? 'Overview',
               style: AppTextStyles.bodyMD.copyWith(
-                color: AppColors.textSecondary.withOpacity(0.7),
+                color: AppColors.textSecondary.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 40),
@@ -151,7 +151,7 @@ class DashboardScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.12),
+            color: AppColors.primary.withValues(alpha: 0.12),
             blurRadius: 24,
             offset: const Offset(0, 12),
           ),
@@ -164,7 +164,7 @@ class DashboardScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(
@@ -191,7 +191,7 @@ class DashboardScreen extends ConsumerWidget {
                 Text(
                   'Instantly verify coupons',
                   style: AppTextStyles.bodySM.copyWith(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 11,
                   ),
                 ),
@@ -234,7 +234,7 @@ class DashboardScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -251,7 +251,7 @@ class DashboardScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.1),
+                  color: iconColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: iconColor, size: 24),
@@ -268,7 +268,7 @@ class DashboardScreen extends ConsumerWidget {
                 Text(
                   secondaryLabel,
                   style: AppTextStyles.labelSM.copyWith(
-                    color: AppColors.textSecondary.withOpacity(0.5),
+                    color: AppColors.textSecondary.withValues(alpha: 0.5),
                   ),
                 ),
             ],
@@ -308,7 +308,7 @@ class DashboardScreen extends ConsumerWidget {
             Text(title, style: AppTextStyles.headlineSM),
             if (icon != null) ...[
               const SizedBox(width: 8),
-              Icon(icon, color: AppColors.onSurface.withOpacity(0.6), size: 20),
+              Icon(icon, color: AppColors.onSurface.withValues(alpha: 0.6), size: 20),
             ],
           ],
         ),
@@ -363,7 +363,7 @@ class DashboardScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.05),
+                  color: AppColors.primary.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: AppColors.primary, size: 24),
@@ -387,7 +387,7 @@ class DashboardScreen extends ConsumerWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.2),
+                        color: Colors.amber.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -426,7 +426,7 @@ class DashboardScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(40),
         boxShadow: [
           BoxShadow(
-            color: AppColors.onSurface.withOpacity(0.04),
+            color: AppColors.onSurface.withValues(alpha: 0.04),
             blurRadius: 32,
             offset: const Offset(0, 12),
           ),
@@ -440,7 +440,7 @@ class DashboardScreen extends ConsumerWidget {
               child: Text(
                 'No recent redemptions',
                 style: AppTextStyles.bodyMD.copyWith(
-                  color: AppColors.textSecondary.withOpacity(0.5),
+                  color: AppColors.textSecondary.withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -457,14 +457,14 @@ class DashboardScreen extends ConsumerWidget {
               Icon(
                 Icons.info_outline,
                 size: 14,
-                color: AppColors.textSecondary.withOpacity(0.4),
+                color: AppColors.textSecondary.withValues(alpha: 0.4),
               ),
               const SizedBox(width: 8),
               Text(
                 'DATA SYNCS FOR EVERY NEW TRANSACTION',
                 style: AppTextStyles.labelSM.copyWith(
                   fontSize: 9,
-                  color: AppColors.textSecondary.withOpacity(0.4),
+                  color: AppColors.textSecondary.withValues(alpha: 0.4),
                 ),
               ),
             ],

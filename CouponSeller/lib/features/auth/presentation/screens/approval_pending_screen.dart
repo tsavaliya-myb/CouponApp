@@ -33,7 +33,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
@@ -116,7 +116,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                   color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withOpacity(0.5),
+                    color: AppColors.outlineVariant.withValues(alpha: 0.5),
                   ),
                 ),
                 child: Column(

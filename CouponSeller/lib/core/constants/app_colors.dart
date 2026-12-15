@@ -18,7 +18,9 @@ class AppColors {
 
   // Functional
   static const Color onSurface = Color(0xFF191C20);
+  static const Color outline = Color(0xFF74777F);
   static const Color outlineVariant = Color(0xFFC2C6D1);
+  static const Color black = Color(0xFF000000);
   static const Color error = Color(0xFFBA1A1A);
   static const Color errorContainer = Color(0xFFFFDAD6);
 
