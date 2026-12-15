@@ -24,11 +24,11 @@ class CreatorAvatar extends StatelessWidget {
 
     return Container(
       width: size,
-      height: size,
+      height: size * 1.25,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: url == null || url.isEmpty
           ? placeholder

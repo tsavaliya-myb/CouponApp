@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_text_styles.dart';
 import '../providers/influencers_provider.dart';
-import '../widgets/creator_avatar.dart';
+import '../widgets/creator_card.dart';
 
 class InfluencersListScreen extends ConsumerStatefulWidget {
   const InfluencersListScreen({super.key});
@@ -64,13 +63,19 @@ class _InfluencersListScreenState extends ConsumerState<InfluencersListScreen> {
                     onRefresh: () => ref.refresh(
                       customerInfluencersProvider(_searchQuery).future,
                     ),
-                    child: ListView.builder(
+                    child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(16),
                       itemCount: influencers.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final inf = influencers[index];
-                        return _buildInfluencerCard(context, inf);
+                        return CreatorCard(
+                          creator: inf,
+                          onTap: () =>
+                              context.push('/influencer-detail/${inf['id']}'),
+                        );
                       },
                     ),
                   );
@@ -80,52 +85,6 @@ class _InfluencersListScreenState extends ConsumerState<InfluencersListScreen> {
                 ),
                 error: (e, st) => Center(child: Text('Error: $e')),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfluencerCard(BuildContext context, Map<String, dynamic> inf) {
-    return InkWell(
-      onTap: () => context.push('/influencer-detail/${inf['id']}'),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.withOpacity(0.2)),
-        ),
-        child: Row(
-          children: [
-            CreatorAvatar(
-              photoUrl: inf['profilePhotoUrl'] as String?,
-              size: 60,
-              iconSize: 32,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(inf['displayName'] ?? '', style: AppTextStyles.heading2),
-                  const SizedBox(height: 4),
-                  Text(inf['niche']?['name'] ?? '', style: AppTextStyles.bodySmall),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${(inf['totalFollowers'] ?? 0) / 1000}k',
-                  style: AppTextStyles.heading3.copyWith(color: AppColors.primary),
-                ),
-                Text('Followers', style: AppTextStyles.label),
-              ],
             ),
           ],
         ),

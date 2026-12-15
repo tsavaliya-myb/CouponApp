@@ -271,7 +271,7 @@ export class InfluencersService {
         skip,
         take: limit,
         orderBy,
-        include: { niche: true },
+        include: { niche: true, city: { select: { name: true } } },
       }),
       prisma.influencer.count({ where }),
     ]);
@@ -292,6 +292,7 @@ export class InfluencersService {
       where: { id, status: 'ACTIVE' },
       include: {
         niche: true,
+        city: { select: { name: true } },
         services: { where: { status: 'ACTIVE' }, orderBy: { price: 'asc' } },
       },
     });

@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../providers/influencers_provider.dart';
-import '../widgets/creator_avatar.dart';
+import '../widgets/creator_card.dart';
 import 'package:Coupon360/features/wallet/presentation/providers/wallet_provider.dart';
 
 class InfluencerDetailScreen extends ConsumerWidget {
@@ -29,37 +29,14 @@ class InfluencerDetailScreen extends ConsumerWidget {
           final services = inf['services'] as List? ?? [];
           
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                CreatorAvatar(
-                  photoUrl: inf['profilePhotoUrl'] as String?,
-                  size: 100,
-                  iconSize: 48,
-                ),
+                CreatorCard(creator: inf),
                 const SizedBox(height: 16),
-                Text(inf['displayName'] ?? '', style: AppTextStyles.heading1),
-                const SizedBox(height: 4),
-                Text(inf['niche']?['name'] ?? '', style: AppTextStyles.heading3.copyWith(color: AppColors.textSecondary)),
-                const SizedBox(height: 16),
-                
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildStatCol('${(inf['totalFollowers'] ?? 0) / 1000}k', 'Followers'),
-                    const SizedBox(width: 32),
-                    _buildStatCol('${services.length}', 'Services'),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _buildSocialLinks(inf['socialLinks']),
-                const SizedBox(height: 24),
-                
-                if (inf['bio'] != null) ...[
-                  Text(inf['bio'], textAlign: TextAlign.center, style: AppTextStyles.bodyMedium),
-                  const SizedBox(height: 32),
-                ],
+                _buildPlatforms(inf['platforms'] as List?, inf['socialLinks']),
+                const SizedBox(height: 20),
 
                 Align(
                   alignment: Alignment.centerLeft,
@@ -81,52 +58,66 @@ class InfluencerDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatCol(String val, String label) {
-    return Column(
-      children: [
-        Text(val, style: AppTextStyles.heading2.copyWith(color: AppColors.primary)),
-        Text(label, style: AppTextStyles.bodySmall),
-      ],
-    );
-  }
+  Widget _buildPlatforms(List? declaredPlatforms, dynamic rawLinks) {
+    String platformKey(String value) {
+      final key = value.trim().toLowerCase();
+      return key == 'x' ? 'twitter' : key;
+    }
 
-  /// Social handles/links the creator has published. Tapping opens the link.
-  Widget _buildSocialLinks(dynamic rawLinks) {
-    if (rawLinks is! Map) return const SizedBox.shrink();
+    final declared = declaredPlatforms?.whereType<String>() ?? const <String>[];
+    final platforms = <String, Uri?>{
+      for (final platform in declared)
+        if (platform.trim().isNotEmpty) platformKey(platform): null,
+    };
+    if (rawLinks is Map) {
+      for (final entry in rawLinks.entries) {
+        final key = platformKey(entry.key.toString());
+        final text = entry.value;
+        final uri = text is String ? Uri.tryParse(text.trim()) : null;
+        if (key.isNotEmpty &&
+            uri != null &&
+            uri.host.isNotEmpty &&
+            (uri.scheme == 'http' || uri.scheme == 'https')) {
+          platforms[key] = uri;
+        }
+      }
+    }
+    if (platforms.isEmpty) return const SizedBox.shrink();
 
-    final links = rawLinks.entries
-        .where((e) => e.value != null && e.value.toString().trim().isNotEmpty)
-        .toList();
-    if (links.isEmpty) return const SizedBox.shrink();
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: platforms.entries.map((entry) {
+          final platform = entry.key;
+          final uri = entry.value;
+          final label = Text(switch (platform) {
+            'youtube' => 'YouTube',
+            'linkedin' => 'LinkedIn',
+            'tiktok' => 'TikTok',
+            'twitter' => 'X / Twitter',
+            _ => '${platform[0].toUpperCase()}${platform.substring(1)}',
+          });
+          final icon = Icon(
+            _platformIcon(platform),
+            size: 16,
+            color: AppColors.primary,
+          );
 
-    return Wrap(
-      spacing: 12,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
-      children: links.map((entry) {
-        final platform = entry.key.toString().toLowerCase();
-        return GestureDetector(
-          onTap: () async {
-            final uri = Uri.tryParse(entry.value.toString().trim());
-            if (uri != null && await canLaunchUrl(uri)) {
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey.withOpacity(0.25)),
-            ),
-            child: Icon(
-              _platformIcon(platform),
-              size: 20,
-              color: AppColors.primary,
-            ),
-          ),
-        );
-      }).toList(),
+          if (uri == null) return Chip(avatar: icon, label: label);
+
+          return ActionChip(
+            avatar: icon,
+            label: label,
+            onPressed: () async {
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+          );
+        }).toList(),
+      ),
     );
   }
 
