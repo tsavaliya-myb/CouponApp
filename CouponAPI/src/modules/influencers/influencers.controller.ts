@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { InfluencersService } from './influencers.service';
+import { verifyRegistrationToken } from '../../shared/utils/jwt';
+import { UnauthorizedError } from '../../shared/utils/AppError';
 
 const service = new InfluencersService();
 
@@ -7,8 +9,15 @@ export class InfluencersController {
   
   register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { phone } = req.user!;
-      const result = await service.register(phone as string, req.body);
+      // This route is public, so the phone is derived from the short-lived
+      // registration token issued by /auth/seller/verify-otp.
+      const authHeader = req.headers.authorization;
+      if (!authHeader?.startsWith('Bearer ')) {
+        throw UnauthorizedError('No registration token provided');
+      }
+      const token = authHeader.split(' ')[1];
+      const { phone } = verifyRegistrationToken(token);
+      const result = await service.register(phone, req.body);
       res.status(201).json({ success: true, data: result });
     } catch (err) {
       next(err);

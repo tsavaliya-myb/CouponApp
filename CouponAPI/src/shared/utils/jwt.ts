@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { env } from '../../config/env';
 import { UserRole } from '../types/roles';
+import { UnauthorizedError } from './AppError';
 
 export interface JwtPayload {
   userId: string;
@@ -46,9 +47,14 @@ export const signRegistrationToken = (phone: string): string =>
  * Verifies a registration token. Throws if invalid, expired, or wrong role.
  */
 export const verifyRegistrationToken = (token: string): { phone: string } => {
-  const payload = jwt.verify(token, env.JWT_SECRET) as any;
+  let payload: any;
+  try {
+    payload = jwt.verify(token, env.JWT_SECRET);
+  } catch {
+    throw UnauthorizedError('Registration token is invalid or expired');
+  }
   if (payload.role !== 'registration_only' || !payload.phone) {
-    throw new Error('Invalid registration token');
+    throw UnauthorizedError('Invalid registration token');
   }
   return { phone: payload.phone };
 };
