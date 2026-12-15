@@ -16,6 +16,7 @@ import 'features/auth/presentation/screens/registration_screen.dart';
 import 'features/auth/presentation/screens/account_type_screen.dart';
 import 'features/auth/presentation/screens/influencer_registration_screen.dart';
 import 'features/influencer/presentation/screens/influencer_services_screen.dart';
+import 'features/influencer/presentation/screens/influencer_profile_screen.dart';
 import 'features/auth/presentation/screens/agreement_intro_screen.dart';
 import 'features/auth/presentation/screens/agreement_signing_screen.dart';
 import 'features/auth/presentation/screens/approval_pending_screen.dart';
@@ -99,6 +100,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/profile',
         name: 'profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/creator-profile',
+        name: 'creatorProfile',
+        builder: (context, state) => const InfluencerProfileScreen(),
       ),
       GoRoute(
         path: '/redemption',

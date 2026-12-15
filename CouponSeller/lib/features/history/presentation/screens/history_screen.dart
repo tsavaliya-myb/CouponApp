@@ -1,10 +1,11 @@
 // lib/features/history/presentation/screens/history_screen.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_spacing.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/user_role_provider.dart';
+import '../../../influencer/presentation/screens/influencer_bookings_screen.dart';
 import '../../domain/entities/history_entity.dart';
 import '../providers/history_provider.dart';
 
@@ -20,6 +21,19 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final creatorAsync = ref.watch(isCreatorProvider);
+
+    // Creators must never hit the seller-only redemption history endpoint.
+    if (creatorAsync.isLoading) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
+    if (creatorAsync.valueOrNull == true) {
+      return const InfluencerBookingsScreen();
+    }
+
     final historyAsync = ref.watch(historyNotifierProvider);
 
     return Scaffold(

@@ -1,7 +1,8 @@
 import { Router } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { InfluencersController } from './influencers.controller';
 import { validate } from '../../shared/middlewares/validate';
-import { authenticate, authorize } from '../../shared/middlewares/auth';
+import { authenticate } from '../../shared/middlewares/auth';
 import { requireSubscription } from '../../shared/middlewares/subscription';
 import {
   registerInfluencerSchema,
@@ -29,6 +30,44 @@ router.get(
   '/niches',
   controller.getActiveNiches
 );
+
+// ─── Influencer Protected Routes ──────────────────────────────────────────────
+// Mounted BEFORE the customer routes so that `/me` is not swallowed by the
+// `/:id` public-profile route (which also requires a user subscription).
+const influencerRouter = Router();
+
+/**
+ * Authenticates the caller and only continues when the token belongs to an
+ * influencer. Anyone else falls through (`next('router')`) to the customer
+ * routes below, so `/me/bookings` keeps working for regular users.
+ */
+const onlyInfluencers = (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void => {
+  if (req.user?.role !== 'influencer') return next('router');
+  next();
+};
+
+influencerRouter.use(authenticate, onlyInfluencers);
+
+influencerRouter.get('/me', controller.getProfile);
+influencerRouter.patch('/me', validate(updateInfluencerSchema), controller.updateProfile);
+influencerRouter.get('/me/dashboard', controller.getDashboard);
+
+// Services Management
+influencerRouter.get('/me/services', controller.getMyServices);
+influencerRouter.post('/me/services', validate(createServiceSchema), controller.addService);
+influencerRouter.patch('/me/services/:id', validate(updateServiceSchema), controller.updateService);
+influencerRouter.post('/me/services/:id/toggle-status', controller.toggleServiceStatus);
+influencerRouter.delete('/me/services/:id', controller.deleteService);
+
+// Bookings Management
+influencerRouter.get('/me/bookings', controller.getMyIncomingBookings);
+influencerRouter.patch('/me/bookings/:id', validate(updateBookingStatusSchema), controller.updateBookingStatus);
+
+router.use(influencerRouter);
 
 // ─── Customer Routes (Authenticated Users) ────────────────────────────────────
 const customerRouter = Router();
@@ -60,27 +99,6 @@ customerRouter.post(
 
 router.use(customerRouter);
 
-// ─── Influencer Protected Routes ──────────────────────────────────────────────
-const influencerRouter = Router();
-influencerRouter.use(authenticate, authorize('influencer'));
-
-influencerRouter.get('/me', controller.getProfile);
-influencerRouter.patch('/me', validate(updateInfluencerSchema), controller.updateProfile);
-influencerRouter.get('/me/dashboard', controller.getDashboard);
-
-// Services Management
-influencerRouter.get('/me/services', controller.getMyServices);
-influencerRouter.post('/me/services', validate(createServiceSchema), controller.addService);
-influencerRouter.patch('/me/services/:id', validate(updateServiceSchema), controller.updateService);
-influencerRouter.post('/me/services/:id/toggle-status', controller.toggleServiceStatus);
-influencerRouter.delete('/me/services/:id', controller.deleteService);
-
-// Bookings Management
-influencerRouter.get('/me/bookings', controller.getMyIncomingBookings);
-influencerRouter.patch('/me/bookings/:id', validate(updateBookingStatusSchema), controller.updateBookingStatus);
-
 // Note: Photo/Cover upload routes can be added similar to seller media using presigned S3 URLs
-
-router.use(influencerRouter);
 
 export { router as influencersRouter };

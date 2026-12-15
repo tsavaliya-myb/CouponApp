@@ -4,14 +4,30 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_spacing.dart';
 
+/// One tab in the bottom navigation. [branchIndex] is the index of the
+/// StatefulShellBranch it navigates to.
+class NavTabItem {
+  final int branchIndex;
+  final IconData icon;
+  final String label;
+
+  const NavTabItem({
+    required this.branchIndex,
+    required this.icon,
+    required this.label,
+  });
+}
+
 class AppBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final List<NavTabItem> items;
 
   const AppBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    required this.items,
   });
 
   @override
@@ -40,42 +56,16 @@ class AppBottomNavBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Expanded(
-              child: _BottomNavItem(
-                index: 0,
-                icon: Icons.grid_view_rounded,
-                label: 'DASHBOARD',
-                isSelected: currentIndex == 0,
-                onTap: () => onTap(0),
+            for (final item in items)
+              Expanded(
+                child: _BottomNavItem(
+                  index: item.branchIndex,
+                  icon: item.icon,
+                  label: item.label,
+                  isSelected: currentIndex == item.branchIndex,
+                  onTap: () => onTap(item.branchIndex),
+                ),
               ),
-            ),
-            Expanded(
-              child: _BottomNavItem(
-                index: 1,
-                icon: Icons.qr_code_scanner_rounded,
-                label: 'SCAN',
-                isSelected: currentIndex == 1,
-                onTap: () => onTap(1),
-              ),
-            ),
-            Expanded(
-              child: _BottomNavItem(
-                index: 2,
-                icon: Icons.history_rounded,
-                label: 'HISTORY',
-                isSelected: currentIndex == 2,
-                onTap: () => onTap(2),
-              ),
-            ),
-            Expanded(
-              child: _BottomNavItem(
-                index: 3,
-                icon: Icons.account_balance_wallet_rounded,
-                label: 'SETTLEMENT',
-                isSelected: currentIndex == 3,
-                onTap: () => onTap(3),
-              ),
-            ),
           ],
         ),
       ),
