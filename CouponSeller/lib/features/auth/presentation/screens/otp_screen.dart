@@ -7,6 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/providers/user_role_provider.dart';
+import '../../../../core/security/token_service.dart';
 import '../providers/auth_provider.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
@@ -270,23 +273,50 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                                         'phone': widget.phone,
                                       },
                                     );
-                                  } else if (authResult.agreementStatus != 'COMPLETED') {
-                                    // Seller registered but hasn't completed signing
-                                    context.go('/agreement-signing');
-                                  } else if (authResult.status == 'ACTIVE') {
-                                    context.go('/dashboard');
-                                  } else if (authResult.status == 'PENDING' ||
-                                      authResult.status == 'REJECTED' ||
-                                      authResult.status == 'SUSPENDED') {
-                                    context.go('/approval-pending', extra: authResult.status);
                                   } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Account status: ${authResult.status}',
+                                    // Tokens are already stored, so the role can
+                                    // be read from the access token payload.
+                                    ref.invalidate(userRoleProvider);
+                                    final role = await getIt<TokenService>()
+                                        .getRole();
+
+                                    if (!context.mounted) return;
+
+                                    if (role == 'influencer') {
+                                      // Creators do not sign a seller agreement.
+                                      if (authResult.status == 'ACTIVE') {
+                                        context.go('/dashboard');
+                                      } else {
+                                        context.go(
+                                          '/approval-pending',
+                                          extra:
+                                              authResult.status ?? 'PENDING',
+                                        );
+                                      }
+                                    } else if (authResult.agreementStatus !=
+                                        'COMPLETED') {
+                                      // Seller registered but hasn't completed signing
+                                      context.go('/agreement-signing');
+                                    } else if (authResult.status == 'ACTIVE') {
+                                      context.go('/dashboard');
+                                    } else if (authResult.status == 'PENDING' ||
+                                        authResult.status == 'REJECTED' ||
+                                        authResult.status == 'SUSPENDED') {
+                                      context.go(
+                                        '/approval-pending',
+                                        extra: authResult.status,
+                                      );
+                                    } else {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Account status: ${authResult.status}',
+                                          ),
                                         ),
-                                      ),
-                                    );
+                                      );
+                                    }
                                   }
                                 } else if (authState.hasError) {
                                   ScaffoldMessenger.of(context).showSnackBar(

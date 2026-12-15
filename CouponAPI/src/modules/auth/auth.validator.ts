@@ -94,6 +94,7 @@ export const sellerSendOtpResponseSchema = z.object({
 export const sellerVerifyOtpResponseSchema = z.union([
   z.object({
     isRegistered: z.literal(true),
+    role: z.enum(['seller', 'influencer']),
     status: z.string(),
     agreementStatus: z.string().nullable(),
     accessToken: z.string(),

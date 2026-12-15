@@ -157,6 +157,44 @@ export class AuthService {
     });
 
     if (!seller) {
+      // The phone may belong to an influencer (creator) instead of a seller.
+      const influencer = await prisma.influencer.findUnique({
+        where: { phone: dto.phone },
+        include: { agreement: true },
+      });
+
+      if (influencer) {
+        if (influencer.status === 'SUSPENDED') {
+          throw UnauthorizedError('Your account stands suspended. Please contact support.');
+        }
+
+        const influencerPayload = {
+          userId: influencer.id,
+          role: 'influencer' as const,
+          phone: influencer.phone,
+        };
+
+        const influencerAccessToken = signAccessToken(influencerPayload);
+        const influencerRefreshToken = signRefreshToken(influencerPayload);
+
+        const influencerJti = crypto.randomUUID();
+        await redis.set(
+          `${REDIS_PREFIX.REFRESH_TOKEN}${influencerJti}`,
+          influencer.id,
+          'EX',
+          TTL.REFRESH_TOKEN_SEC,
+        );
+
+        return {
+          isRegistered: true,
+          role: 'influencer',
+          status: influencer.status,
+          agreementStatus: influencer.agreement?.status ?? null,
+          accessToken: influencerAccessToken,
+          refreshToken: `${influencerJti}:${influencerRefreshToken}`,
+        };
+      }
+
       const registrationToken = signRegistrationToken(dto.phone);
       return {
         isRegistered: false,
@@ -185,6 +223,7 @@ export class AuthService {
 
     return {
       isRegistered: true,
+      role: 'seller',
       status: seller.status,
       agreementStatus: seller.agreement?.status ?? null,
       accessToken,

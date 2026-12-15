@@ -1,10 +1,12 @@
 // lib/features/splash/presentation/screens/splash_screen.dart
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/security/token_service.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -62,10 +64,56 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     if (!mounted) return;
 
-    if (loggedIn) {
-      context.go('/dashboard');
-    } else {
+    if (!loggedIn) {
       context.go('/login');
+      return;
+    }
+
+    final role = await tokenService.getRole();
+    if (!mounted) return;
+
+    // Resolve the real account state so PENDING / REJECTED / SUSPENDED
+    // accounts cannot reach the dashboard by simply restarting the app.
+    final destination = await _resolveDestination(role);
+    if (!mounted) return;
+
+    if (destination.status != null) {
+      context.go(destination.path, extra: destination.status);
+    } else {
+      context.go(destination.path);
+    }
+  }
+
+  /// Reads the account status from the backend and maps it to a route.
+  Future<({String path, String? status})> _resolveDestination(
+    String? role,
+  ) async {
+    final apiClient = getIt<ApiClient>();
+    final isInfluencer = role == 'influencer';
+
+    try {
+      final response = await apiClient.client.get(
+        isInfluencer ? '/influencers/me' : '/sellers/me',
+      );
+      final data = response.data['data'] as Map<String, dynamic>? ?? {};
+      final status = (data['status'] ?? 'PENDING').toString().toUpperCase();
+
+      if (status != 'ACTIVE') {
+        return (path: '/approval-pending', status: status);
+      }
+
+      return (path: '/dashboard', status: null);
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 401 || code == 403) {
+        // Session is no longer valid — force a fresh OTP login.
+        await getIt<TokenService>().clearTokens();
+        return (path: '/login', status: null);
+      }
+      // Network/offline: don't lock the user out, let the dashboard retry.
+      return (path: '/dashboard', status: null);
+    } catch (_) {
+      return (path: '/dashboard', status: null);
     }
   }
 

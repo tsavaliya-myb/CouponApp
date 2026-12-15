@@ -9,6 +9,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/models/niche_item.dart';
 import '../../../../core/providers/niches_provider.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/providers/user_role_provider.dart';
 import '../../../../core/security/token_service.dart';
 import '../../../location/presentation/providers/location_provider.dart';
 
@@ -114,6 +115,9 @@ class _InfluencerRegistrationScreenState extends ConsumerState<InfluencerRegistr
           access: data['accessToken'] as String,
           refresh: data['refreshToken'] as String,
         );
+
+        // Role now comes from the freshly stored token.
+        ref.invalidate(userRoleProvider);
         
         if (mounted) {
           context.go('/approval-pending', extra: 'PENDING');
@@ -122,7 +126,27 @@ class _InfluencerRegistrationScreenState extends ConsumerState<InfluencerRegistr
     } on DioException catch (e) {
       if (mounted) {
         final msg = e.response?.data['error'] ?? 'Registration failed';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        final isAlreadyRegistered =
+            e.response?.statusCode == 409 ||
+            msg.toString().toLowerCase().contains('already registered');
+
+        if (isAlreadyRegistered) {
+          // The account exists already (creator or seller). Send the user
+          // back to login so the OTP flow can resolve the existing account
+          // instead of leaving them stuck on this form.
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'This number is already registered. Please log in instead.',
+              ),
+            ),
+          );
+          context.go('/login');
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(msg.toString())));
+        }
       }
     } finally {
       if (mounted) {
