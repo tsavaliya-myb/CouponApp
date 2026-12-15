@@ -3,7 +3,7 @@ import 'package:get_it/get_it.dart';
 import '../../../../core/network/api_client.dart';
 
 // A simple class with equality or just a comma separated string.
-final customerInfluencersProvider = FutureProvider.family<List<Map<String, dynamic>>, String>((ref, query) async {
+final customerInfluencersProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>((ref, query) async {
   final apiClient = GetIt.I<ApiClient>();
   final params = <String, String>{};
   if (query.isNotEmpty) {
@@ -13,7 +13,7 @@ final customerInfluencersProvider = FutureProvider.family<List<Map<String, dynam
   return List<Map<String, dynamic>>.from(response.data['data']);
 });
 
-final influencerDetailProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
+final influencerDetailProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, id) async {
   final apiClient = GetIt.I<ApiClient>();
   final response = await apiClient.client.get('/influencers/$id');
   return response.data['data'] as Map<String, dynamic>;
@@ -26,13 +26,16 @@ final bookInfluencerServiceProvider = StateNotifierProvider<BookServiceNotifier,
 class BookServiceNotifier extends StateNotifier<AsyncValue<void>> {
   BookServiceNotifier() : super(const AsyncData(null));
 
-  Future<bool> book(String serviceId, int expectedCoinsUsed, num expectedCoinCompensationAmt) async {
+  Future<bool> book(String serviceId, int coinsToUse, {String? userNote}) async {
     state = const AsyncLoading();
     try {
       final apiClient = GetIt.I<ApiClient>();
-      await apiClient.client.post('/influencers/services/$serviceId/book', data: {
-        'expectedCoinsUsed': expectedCoinsUsed,
-        'expectedCoinCompensationAmt': expectedCoinCompensationAmt,
+      // Backend route is POST /influencers/book; prices, commission and coin
+      // compensation are computed server-side from the service record.
+      await apiClient.client.post('/influencers/book', data: {
+        'serviceId': serviceId,
+        'coinsToUse': coinsToUse,
+        if (userNote != null && userNote.isNotEmpty) 'userNote': userNote,
       });
       state = const AsyncData(null);
       return true;

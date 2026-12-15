@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../profile/data/datasources/profile_remote_datasource.dart';
 import '../providers/influencer_profile_provider.dart';
 
 /// Creator-facing profile screen (details + logout).
@@ -55,13 +58,66 @@ class InfluencerProfileScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileContent extends ConsumerWidget {
+class _ProfileContent extends ConsumerStatefulWidget {
   final Map<String, dynamic> profile;
 
   const _ProfileContent({required this.profile});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ProfileContent> createState() => _ProfileContentState();
+}
+
+class _ProfileContentState extends ConsumerState<_ProfileContent> {
+  bool _uploadingPhoto = false;
+
+  Future<void> _pickAndUploadPhoto() async {
+    setState(() => _uploadingPhoto = true);
+    try {
+      final photo = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1200,
+        maxHeight: 1200,
+        imageQuality: 85,
+      );
+      if (photo == null || !mounted) return;
+
+      if (await photo.length() > 5 * 1024 * 1024) {
+        _showPhotoMessage('Choose a photo that is 5 MB or smaller.');
+        return;
+      }
+      if (!mounted) return;
+
+      await GetIt.I<ProfileRemoteDatasource>().uploadCreatorPhoto(photo.path);
+      if (!mounted) return;
+
+      ref.invalidate(influencerProfileProvider);
+      _showPhotoMessage('Profile photo updated.');
+    } on FormatException catch (error) {
+      _showPhotoMessage(error.message);
+    } catch (_) {
+      _showPhotoMessage('Could not upload your photo. Please try again.');
+    } finally {
+      if (mounted) setState(() => _uploadingPhoto = false);
+    }
+  }
+
+  void _showPhotoMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = widget.profile;
+    final photoUrl = profile['profilePhotoUrl'] as String?;
+    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
+    const photoPlaceholder = Icon(
+      Icons.campaign_outlined,
+      color: AppColors.primary,
+      size: 44,
+    );
     final fullName = profile['fullName'] as String? ?? 'Creator';
     final displayName = profile['displayName'] as String? ?? '';
     final phone = profile['phone'] as String? ?? '';
@@ -90,14 +146,28 @@ class _ProfileContent extends ConsumerWidget {
                 Container(
                   width: 96,
                   height: 96,
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: const Icon(
-                    Icons.campaign_outlined,
-                    color: AppColors.primary,
-                    size: 44,
+                  child: hasPhoto
+                      ? Image.network(
+                          photoUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => photoPlaceholder,
+                        )
+                      : photoPlaceholder,
+                ),
+                TextButton.icon(
+                  onPressed: _uploadingPhoto ? null : _pickAndUploadPhoto,
+                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  label: Text(
+                    _uploadingPhoto
+                        ? 'Uploading photo…'
+                        : hasPhoto
+                        ? 'Change photo'
+                        : 'Upload photo',
                   ),
                 ),
                 const SizedBox(height: 16),

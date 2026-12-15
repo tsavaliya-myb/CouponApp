@@ -187,24 +187,46 @@ class _HomeHeader extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          Text(
-            'Hello, $displayName!',
-            style: AppTextStyles.dsDisplayLg.copyWith(
-              fontSize: 24,
-              color: const Color(0xFF3B2200),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Hello, $displayName!',
+                  style: AppTextStyles.dsDisplayLg.copyWith(
+                    fontSize: 24,
+                    color: const Color(0xFF3B2200),
+                  ),
+                ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1),
+                Text(
+                  'Ready to save?',
+                  style: AppTextStyles.dsBodyMd.copyWith(
+                    color: const Color(0xFF3B2200).withValues(alpha: 0.6),
+                    fontSize: 12,
+                  ),
+                ).animate().fadeIn(duration: 400.ms, delay: 100.ms),
+              ],
             ),
-          ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1),
-          Text(
-            'Ready to save?',
-            style: AppTextStyles.dsBodyMd.copyWith(
-              color: const Color(0xFF3B2200).withValues(alpha: 0.6),
-              fontSize: 12,
+          ),
+          // Shortcut to creator service bookings
+          GestureDetector(
+            onTap: () => context.push('/influencer-bookings'),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.receipt_long_rounded,
+                color: Color(0xFF3B2200),
+                size: 22,
+              ),
             ),
-          ).animate().fadeIn(duration: 400.ms, delay: 100.ms),
+          ),
         ],
       ),
     );

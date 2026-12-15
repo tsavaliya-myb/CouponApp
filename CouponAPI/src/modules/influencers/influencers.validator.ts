@@ -65,17 +65,18 @@ export const updateBookingStatusSchema = z.object({
 // ─── Media Upload ─────────────────────────────────────────────────────────────
 
 export const presignMediaSchema = z.object({
-  fileType: z.string(), // e.g. "image/jpeg"
+  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
 });
 
 export const confirmMediaSchema = z.object({
-  fileKey: z.string(),
+  fileKey: z.string().regex(/^photos\/creators\/[\da-f-]{36}\/[\da-f-]{36}\.(jpeg|png|webp)$/),
 });
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type RegisterInfluencerDto = z.infer<typeof registerInfluencerSchema>;
 export type UpdateInfluencerDto = z.infer<typeof updateInfluencerSchema>;
+export type PresignMediaDto = z.infer<typeof presignMediaSchema>;
 export type FindInfluencersQueryDto = z.infer<typeof findInfluencersSchema>;
 export type CreateServiceDto = z.infer<typeof createServiceSchema>;
 export type UpdateServiceDto = z.infer<typeof updateServiceSchema>;

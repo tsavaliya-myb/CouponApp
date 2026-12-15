@@ -56,7 +56,10 @@ export const getPresignedUploadUrl = async (
     Key: fileKey,
     ContentType: mimeType,
   });
-  return getSignedUrl(s3Client, command, { expiresIn });
+  return getSignedUrl(s3Client, command, {
+    expiresIn,
+    signableHeaders: new Set(['content-type']),
+  });
 };
 
 export { GetObjectCommand, DeleteObjectCommand };

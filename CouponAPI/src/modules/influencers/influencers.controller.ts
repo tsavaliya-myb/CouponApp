@@ -42,6 +42,24 @@ export class InfluencersController {
     }
   };
 
+  presignProfilePhoto = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const data = await service.presignProfilePhoto(req.user!.userId, req.body);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  confirmProfilePhoto = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const data = await service.confirmProfilePhoto(req.user!.userId, req.body.fileKey);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  };
+
   getDashboard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const data = await service.getDashboard(req.user!.userId);

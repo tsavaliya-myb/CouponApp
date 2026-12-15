@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../providers/influencers_provider.dart';
+import '../widgets/creator_avatar.dart';
 
 class InfluencersListScreen extends ConsumerStatefulWidget {
   const InfluencersListScreen({super.key});
@@ -28,53 +29,60 @@ class _InfluencersListScreenState extends ConsumerState<InfluencersListScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.dsSurface,
-      appBar: AppBar(
-        title: Text('Influencers', style: AppTextStyles.heading2),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (val) {
-                setState(() => _searchQuery = val);
-              },
-              decoration: InputDecoration(
-                hintText: 'Search influencers or niches...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide.none,
+      extendBody: true,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // Search — the shell already provides the screen header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (val) {
+                  setState(() => _searchQuery = val);
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search influencers or niches...',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
             ),
-          ),
+            Expanded(
+              child: influencersAsync.when(
+                data: (influencers) {
+                  if (influencers.isEmpty) {
+                    return const Center(child: Text('No influencers found.'));
+                  }
+                  return RefreshIndicator(
+                    onRefresh: () => ref.refresh(
+                      customerInfluencersProvider(_searchQuery).future,
+                    ),
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16),
+                      itemCount: influencers.length,
+                      itemBuilder: (context, index) {
+                        final inf = influencers[index];
+                        return _buildInfluencerCard(context, inf);
+                      },
+                    ),
+                  );
+                },
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                ),
+                error: (e, st) => Center(child: Text('Error: $e')),
+              ),
+            ),
+          ],
         ),
-      ),
-      body: influencersAsync.when(
-        data: (influencers) {
-          if (influencers.isEmpty) {
-            return const Center(child: Text('No influencers found.'));
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: influencers.length,
-            itemBuilder: (context, index) {
-              final inf = influencers[index];
-              return _buildInfluencerCard(context, inf);
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (e, st) => Center(child: Text('Error: $e')),
       ),
     );
   }
@@ -93,14 +101,10 @@ class _InfluencersListScreenState extends ConsumerState<InfluencersListScreen> {
         ),
         child: Row(
           children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.person, color: AppColors.primary, size: 32),
+            CreatorAvatar(
+              photoUrl: inf['profilePhotoUrl'] as String?,
+              size: 60,
+              iconSize: 32,
             ),
             const SizedBox(width: 16),
             Expanded(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../providers/influencers_provider.dart';
+import '../widgets/creator_avatar.dart';
 import 'package:Coupon360/features/wallet/presentation/providers/wallet_provider.dart';
 
 class InfluencerDetailScreen extends ConsumerWidget {
@@ -31,14 +33,10 @@ class InfluencerDetailScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.person, color: AppColors.primary, size: 48),
+                CreatorAvatar(
+                  photoUrl: inf['profilePhotoUrl'] as String?,
+                  size: 100,
+                  iconSize: 48,
                 ),
                 const SizedBox(height: 16),
                 Text(inf['displayName'] ?? '', style: AppTextStyles.heading1),
@@ -54,6 +52,8 @@ class InfluencerDetailScreen extends ConsumerWidget {
                     _buildStatCol('${services.length}', 'Services'),
                   ],
                 ),
+                const SizedBox(height: 16),
+                _buildSocialLinks(inf['socialLinks']),
                 const SizedBox(height: 24),
                 
                 if (inf['bio'] != null) ...[
@@ -90,6 +90,68 @@ class InfluencerDetailScreen extends ConsumerWidget {
     );
   }
 
+  /// Social handles/links the creator has published. Tapping opens the link.
+  Widget _buildSocialLinks(dynamic rawLinks) {
+    if (rawLinks is! Map) return const SizedBox.shrink();
+
+    final links = rawLinks.entries
+        .where((e) => e.value != null && e.value.toString().trim().isNotEmpty)
+        .toList();
+    if (links.isEmpty) return const SizedBox.shrink();
+
+    return Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: links.map((entry) {
+        final platform = entry.key.toString().toLowerCase();
+        return GestureDetector(
+          onTap: () async {
+            final uri = Uri.tryParse(entry.value.toString().trim());
+            if (uri != null && await canLaunchUrl(uri)) {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.grey.withOpacity(0.25)),
+            ),
+            child: Icon(
+              _platformIcon(platform),
+              size: 20,
+              color: AppColors.primary,
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  IconData _platformIcon(String platform) {
+    switch (platform) {
+      case 'instagram':
+        return Icons.camera_alt_outlined;
+      case 'youtube':
+        return Icons.play_circle_outline;
+      case 'facebook':
+        return Icons.facebook;
+      case 'twitter':
+      case 'x':
+        return Icons.alternate_email;
+      case 'linkedin':
+        return Icons.work_outline;
+      case 'snapchat':
+        return Icons.chat_bubble_outline;
+      case 'tiktok':
+        return Icons.music_note_outlined;
+      default:
+        return Icons.link;
+    }
+  }
+
   Widget _buildServiceCard(
     BuildContext context, 
     WidgetRef ref, 
@@ -98,7 +160,7 @@ class InfluencerDetailScreen extends ConsumerWidget {
     
   ) {
     final price = (service['discountedPrice'] ?? service['price']) as num;
-    final int userCoins = walletAsync.asData?.value.coinBalance ?? 0;
+    final int userCoins = walletAsync.asData?.value.balance ?? 0;
     
     // Calculate max coins that can be used
     final int maxCoins = 100;
@@ -226,7 +288,6 @@ class InfluencerDetailScreen extends ConsumerWidget {
                       final success = await ref.read(bookInfluencerServiceProvider.notifier).book(
                         service['id'],
                         coinsUsed,
-                        coinDiscount,
                       );
                       if (success && ctx.mounted) {
                         ctx.pop();

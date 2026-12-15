@@ -1,10 +1,13 @@
 import { prisma } from '../../config/db';
+import { HeadObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
+import { BUCKET_NAME, getPresignedUploadUrl, getPublicUrl, s3Client } from '../../config/s3';
 import { BadRequestError, NotFoundError } from '../../shared/utils/AppError';
 import { appSettingsService } from '../admin/settings/settings.service';
 import { Prisma } from '@prisma/client';
 import type {
   RegisterInfluencerDto,
   UpdateInfluencerDto,
+  PresignMediaDto,
   FindInfluencersQueryDto,
   CreateServiceDto,
   UpdateServiceDto,
@@ -15,7 +18,10 @@ import { ROLES } from '../../shared/types/roles';
 import { signAccessToken, signRefreshToken } from '../../shared/utils/jwt';
 import { REDIS_PREFIX, TTL } from '../../shared/constants';
 import { redis } from '../../config/redis';
+import { oneSignal } from '../notifications/onesignal.service';
 import crypto from 'crypto';
+
+const MAX_PROFILE_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export class InfluencersService {
   
@@ -89,6 +95,43 @@ export class InfluencersService {
     return prisma.influencer.update({
       where: { id: influencerId },
       data: dto as any,
+    });
+  }
+
+  async presignProfilePhoto(influencerId: string, { mimeType }: PresignMediaDto) {
+    const extension = mimeType.split('/')[1];
+    const fileKey = `photos/creators/${influencerId}/${crypto.randomUUID()}.${extension}`;
+    const uploadUrl = await getPresignedUploadUrl(fileKey, mimeType);
+    return { uploadUrl, fileKey };
+  }
+
+  async confirmProfilePhoto(influencerId: string, fileKey: string) {
+    if (!fileKey.startsWith(`photos/creators/${influencerId}/`)) {
+      throw BadRequestError('Invalid profile photo key');
+    }
+
+    const object = await s3Client.send(new HeadObjectCommand({
+      Bucket: BUCKET_NAME,
+      Key: fileKey,
+    })).catch((err: unknown) => {
+      if (err instanceof S3ServiceException && err.$metadata.httpStatusCode === 404) {
+        throw BadRequestError('Profile photo upload was not found');
+      }
+      throw err;
+    });
+
+    const extension = fileKey.slice(fileKey.lastIndexOf('.') + 1);
+    if (object.ContentType !== `image/${extension}`) {
+      throw BadRequestError('Invalid profile photo format');
+    }
+    if (!object.ContentLength || object.ContentLength > MAX_PROFILE_PHOTO_BYTES) {
+      throw BadRequestError('Profile photo must be between 1 byte and 5 MB');
+    }
+
+    return prisma.influencer.update({
+      where: { id: influencerId },
+      data: { profilePhotoUrl: getPublicUrl(fileKey) },
+      select: { profilePhotoUrl: true },
     });
   }
 
@@ -347,10 +390,39 @@ export class InfluencersService {
       updateData.cancelledAt = new Date();
     }
 
-    return prisma.influencerServiceBooking.update({
+    const updated = await prisma.influencerServiceBooking.update({
       where: { id: bookingId },
       data: updateData,
     });
+
+    // Let the customer know their booking moved forward.
+    const messages: Record<string, { title: string; body: string }> = {
+      ACCEPTED: {
+        title: 'Booking accepted',
+        body: 'Your creator has accepted your service request.',
+      },
+      IN_PROGRESS: {
+        title: 'Booking in progress',
+        body: 'Your creator has started working on your booking.',
+      },
+      DELIVERED: {
+        title: 'Service delivered',
+        body: 'Your booking is marked as delivered. Check it in My Service Requests.',
+      },
+      CANCELLED: {
+        title: 'Booking cancelled',
+        body: 'Your service request was cancelled.',
+      },
+    };
+
+    const message = messages[dto.status];
+    if (message) {
+      oneSignal
+        .sendToUser(updated.userId, message.title, message.body, 'influencer_booking')
+        .catch(() => undefined); // never block the booking update on push delivery
+    }
+
+    return updated;
   }
 
   async getMyIncomingBookings(influencerId: string) {

@@ -7,6 +7,8 @@ import { requireSubscription } from '../../shared/middlewares/subscription';
 import {
   registerInfluencerSchema,
   updateInfluencerSchema,
+  presignMediaSchema,
+  confirmMediaSchema,
   findInfluencersSchema,
   createServiceSchema,
   updateServiceSchema,
@@ -54,6 +56,8 @@ influencerRouter.use(authenticate, onlyInfluencers);
 
 influencerRouter.get('/me', controller.getProfile);
 influencerRouter.patch('/me', validate(updateInfluencerSchema), controller.updateProfile);
+influencerRouter.post('/me/photo/presign', validate(presignMediaSchema), controller.presignProfilePhoto);
+influencerRouter.post('/me/photo/confirm', validate(confirmMediaSchema), controller.confirmProfilePhoto);
 influencerRouter.get('/me/dashboard', controller.getDashboard);
 
 // Services Management
@@ -98,7 +102,5 @@ customerRouter.post(
 );
 
 router.use(customerRouter);
-
-// Note: Photo/Cover upload routes can be added similar to seller media using presigned S3 URLs
 
 export { router as influencersRouter };

@@ -49,6 +49,10 @@ class CustomerBookingsScreen extends ConsumerWidget {
   }
 
   Widget _buildBookingCard(BuildContext context, Map<String, dynamic> booking) {
+    final status = booking['status'] ?? 'ENQUIRED';
+    final createdAt = DateTime.tryParse('${booking['createdAt'] ?? ''}');
+    final deliveredAt = DateTime.tryParse('${booking['deliveredAt'] ?? ''}');
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
@@ -62,9 +66,13 @@ class CustomerBookingsScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text(booking['service']?['name'] ?? 'Service', style: AppTextStyles.heading3),
-              const Spacer(),
-              _buildStatusBadge(booking['status'] ?? 'ENQUIRED'),
+              Expanded(
+                child: Text(
+                  booking['service']?['name'] ?? 'Service',
+                  style: AppTextStyles.heading3,
+                ),
+              ),
+              _buildStatusBadge(status),
             ],
           ),
           const SizedBox(height: 8),
@@ -72,6 +80,20 @@ class CustomerBookingsScreen extends ConsumerWidget {
             'Influencer: ${booking['influencer']?['displayName'] ?? ''}',
             style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
           ),
+          if (createdAt != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Booked on ${_formatDate(createdAt)}',
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+          if (deliveredAt != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Delivered on ${_formatDate(deliveredAt)}',
+              style: AppTextStyles.bodySmall.copyWith(color: Colors.green),
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -84,6 +106,15 @@ class CustomerBookingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _formatDate(DateTime date) {
+    final local = date.toLocal();
+    final d = local.day.toString().padLeft(2, '0');
+    final m = local.month.toString().padLeft(2, '0');
+    final h = local.hour.toString().padLeft(2, '0');
+    final min = local.minute.toString().padLeft(2, '0');
+    return '$d/$m/${local.year} · $h:$min';
   }
 
   Widget _buildStatusBadge(String status) {

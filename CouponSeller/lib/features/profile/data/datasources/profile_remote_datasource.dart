@@ -11,6 +11,7 @@ abstract class ProfileRemoteDatasource {
     UpdateSellerProfileParams params,
   );
   Future<void> uploadSellerLogo(String imagePath);
+  Future<void> uploadCreatorPhoto(String imagePath);
   Future<void> uploadSellerMedia({
     String? photo1Path,
     String? photo2Path,
@@ -37,6 +38,8 @@ class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
         return 'image/jpeg';
       case 'png':
         return 'image/png';
+      case 'webp':
+        return 'image/webp';
       case 'mp4':
         return 'video/mp4';
       case 'mov':
@@ -122,6 +125,20 @@ class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
 
     // 3. Confirm with API — saves URL to DB
     await _confirm('/sellers/me/logo/confirm', {'fileKey': fileKey});
+  }
+
+  @override
+  Future<void> uploadCreatorPhoto(String imagePath) async {
+    final mimeType = _mimeFromPath(imagePath);
+    if (!mimeType.startsWith('image/')) {
+      throw const FormatException('Choose a JPG, PNG, or WebP photo.');
+    }
+
+    final upload = await _presign('/influencers/me/photo/presign', {
+      'mimeType': mimeType,
+    });
+    await _putToS3(upload['uploadUrl'] as String, imagePath, mimeType);
+    await _confirm('/influencers/me/photo/confirm', {'fileKey': upload['fileKey']});
   }
 
   @override
